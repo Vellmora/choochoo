@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choo-Choo Charles – Hype.Zone</title>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Rajdhani:wght@400;600;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black:    #07070c;
+      --deep:     #0e0d14;
+      --card:     #13121c;
+      --red:      #c0392b;
+      --red-glow: #ff2a1a;
+      --rust:     #6b3a2a;
+      --gold:     #e8b84b;
+      --green:    #1db954;
+      --green-h:  #25e868;
+      --text:     #d4cfc7;
+      --muted:    #7a7570;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--text);
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 16px;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── SCANLINE OVERLAY ─────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 3px,
+        rgba(0,0,0,0.18) 3px,
+        rgba(0,0,0,0.18) 4px
+      );
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.35;
+    }
+
+    /* ─── AMBIENT FLICKER ─────────────────────────── */
+    @keyframes flicker {
+      0%,100%  { opacity: 1; }
+      92%       { opacity: 1; }
+      93%       { opacity: 0.6; }
+      94%       { opacity: 1; }
+      96%       { opacity: 0.8; }
+      97%       { opacity: 1; }
+    }
+    body { animation: flicker 9s infinite; }
+
+    /* ─── HEADER / LOGO ───────────────────────────── */
+    header {
+      position: relative;
+      text-align: center;
+      padding: 2rem 1rem 1.2rem;
+      border-bottom: 1px solid rgba(192,57,43,0.25);
+      overflow: hidden;
+    }
+
+    /* Train-track rail lines behind logo */
+    header::before, header::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 30%;
+      height: 2px;
+      background: repeating-linear-gradient(
+        to right,
+        var(--rust) 0px, var(--rust) 12px,
+        transparent 12px, transparent 20px
+      );
+      opacity: 0.5;
+    }
+    header::before { left: 0; }
+    header::after  { right: 0; }
+
+    .logo-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      position: relative;
+    }
+
+    /* Animated train icon */
+    .train-icon {
+      font-size: 1.6rem;
+      animation: trainPuff 1.8s ease-in-out infinite alternate;
+    }
+    @keyframes trainPuff {
+      from { transform: translateX(-4px); filter: drop-shadow(0 0 6px var(--red)); }
+      to   { transform: translateX(4px);  filter: drop-shadow(0 0 14px var(--red-glow)); }
+    }
+
+    .logo-text {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      background: linear-gradient(135deg, #ff6b3d 0%, #e8b84b 50%, #ff2a1a 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      position: relative;
+    }
+
+    /* Glowing underline that pulses */
+    .logo-text::after {
+      content: '';
+      position: absolute;
+      bottom: -4px; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--red-glow), transparent);
+      animation: glowLine 2s ease-in-out infinite;
+    }
+    @keyframes glowLine {
+      0%,100% { opacity: 0.4; transform: scaleX(0.7); }
+      50%      { opacity: 1;   transform: scaleX(1); }
+    }
+
+    .logo-zone {
+      font-size: clamp(0.55rem, 1.5vw, 0.75rem);
+      font-family: 'Orbitron', sans-serif;
+      color: var(--muted);
+      letter-spacing: 0.3em;
+      display: block;
+      margin-top: -2px;
+      text-align: center;
+    }
+
+    /* ─── HERO ────────────────────────────────────── */
+    .hero {
+      position: relative;
+      text-align: center;
+      padding: 3rem 1.5rem 2rem;
+      background:
+        radial-gradient(ellipse 70% 50% at 50% 0%, rgba(192,57,43,0.18) 0%, transparent 70%),
+        var(--deep);
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: var(--red);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      padding: 0.25rem 0.9rem;
+      border-radius: 2px;
+      margin-bottom: 1.4rem;
+      text-transform: uppercase;
+      box-shadow: 0 0 18px rgba(192,57,43,0.6);
+      animation: badgePulse 2.5s ease-in-out infinite;
+    }
+    @keyframes badgePulse {
+      0%,100% { box-shadow: 0 0 14px rgba(192,57,43,0.5); }
+      50%      { box-shadow: 0 0 28px rgba(255,42,26,0.9); }
+    }
+
+    /* ─── GAME ICON ───────────────────────────────── */
+    .game-icon-wrap {
+      display: block;
+      text-align: center;
+      margin: 0 auto 1.5rem;
+    }
+
+    .game-icon {
+      width: clamp(110px, 26vw, 170px);
+      height: clamp(110px, 26vw, 170px);
+      object-fit: cover;
+      border-radius: 20px;
+      border: 2px solid rgba(192,57,43,0.5);
+      box-shadow:
+        0 0 30px rgba(192,57,43,0.4),
+        0 0 80px rgba(192,57,43,0.15);
+      display: block;
+      margin: 0 auto;
+    }
+
+    .hero-title {
+      font-family: 'Creepster', cursive;
+      font-size: clamp(2.4rem, 8vw, 5rem);
+      line-height: 1.05;
+      color: #fff;
+      text-shadow:
+        0 0 20px rgba(192,57,43,0.9),
+        0 0 60px rgba(192,57,43,0.4),
+        3px 3px 0 rgba(0,0,0,0.8);
+      margin-bottom: 0.3rem;
+      margin-top: 0.5rem;
+    }
+
+    .hero-sub {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: clamp(0.85rem, 2.5vw, 1.1rem);
+      color: var(--muted);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      margin-bottom: 1.8rem;
+    }
+
+    /* ─── PRICE BLOCK ─────────────────────────────── */
+    .price-block {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 1.4rem;
+      flex-wrap: wrap;
+    }
+
+    .price-old {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      color: var(--muted);
+      position: relative;
+      font-weight: 700;
+    }
+    .price-old::after {
+      content: '';
+      position: absolute;
+      top: 50%; left: -4px; right: -4px;
+      height: 2.5px;
+      background: var(--red);
+      transform: rotate(-8deg);
+    }
+
+    .price-free {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.4rem, 4.5vw, 2.2rem);
+      font-weight: 900;
+      color: var(--green);
+      text-shadow: 0 0 20px rgba(29,185,84,0.6);
+      letter-spacing: 0.08em;
+      animation: freePop 3s ease-in-out infinite;
+    }
+    @keyframes freePop {
+      0%,100% { text-shadow: 0 0 14px rgba(29,185,84,0.5); }
+      50%      { text-shadow: 0 0 30px rgba(37,232,104,0.9); }
+    }
+
+    /* ─── DOWNLOAD BUTTON ─────────────────────────── */
+    .btn-download {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      background: linear-gradient(135deg, #1db954, #15803d);
+      color: #fff;
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(0.8rem, 2.2vw, 1rem);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      padding: clamp(0.75rem, 2vw, 1rem) clamp(1.5rem, 4vw, 2.8rem);
+      border-radius: 4px;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow:
+        0 0 20px rgba(29,185,84,0.4),
+        0 4px 20px rgba(0,0,0,0.5);
+      margin-bottom: 0.6rem;
+    }
+    .btn-download::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      pointer-events: none;
+    }
+    .btn-download:hover {
+      transform: translateY(-2px) scale(1.03);
+      box-shadow: 0 0 35px rgba(37,232,104,0.7), 0 8px 30px rgba(0,0,0,0.6);
+    }
+    .btn-download:active { transform: scale(0.97); }
+
+    .btn-icon { font-size: 1.1em; }
+
+    .dl-note {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ─── DIVIDER ─────────────────────────────────── */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 2.5rem auto;
+      max-width: 700px;
+      padding: 0 1.5rem;
+    }
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(192,57,43,0.4), transparent);
+    }
+    .divider-icon {
+      color: var(--red);
+      font-size: 1.2rem;
+      animation: spinSlow 8s linear infinite;
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    /* ─── SECTION WRAPPER ─────────────────────────── */
+    .section {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 0 1.5rem 2.5rem;
+    }
+
+    .section-label {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.65rem;
+      letter-spacing: 0.3em;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 0.7rem;
+    }
+
+    /* ─── TRAILER ─────────────────────────────────── */
+    .trailer-wrap {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1.5px solid rgba(192,57,43,0.4);
+      box-shadow:
+        0 0 40px rgba(192,57,43,0.25),
+        0 20px 60px rgba(0,0,0,0.7);
+      background: #000;
+      aspect-ratio: 16 / 9;
+    }
+    .trailer-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    /* Watch label above trailer */
+    .watch-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.9rem;
+    }
+    .watch-label .pulse-dot {
+      width: 9px; height: 9px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulseDot 1.4s ease-in-out infinite;
+    }
+    @keyframes pulseDot {
+      0%,100% { box-shadow: 0 0 0 0 rgba(192,57,43,0.8); }
+      70%      { box-shadow: 0 0 0 7px rgba(192,57,43,0); }
+    }
+    .watch-label span {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.25em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+
+    /* ─── DESCRIPTION ─────────────────────────────── */
+    .desc-card {
+      background: var(--card);
+      border: 1px solid rgba(192,57,43,0.2);
+      border-radius: 6px;
+      padding: 1.8rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .desc-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 3px; height: 100%;
+      background: linear-gradient(to bottom, var(--red), transparent);
+    }
+
+    .desc-card h2 {
+      font-family: 'Creepster', cursive;
+      font-size: clamp(1.4rem, 4vw, 2rem);
+      color: #fff;
+      text-shadow: 0 0 12px rgba(192,57,43,0.6);
+      margin-bottom: 0.9rem;
+      letter-spacing: 0.05em;
+    }
+
+    .desc-card p {
+      font-size: clamp(0.9rem, 2vw, 1.05rem);
+      color: var(--text);
+      line-height: 1.75;
+      margin-bottom: 1rem;
+    }
+    .desc-card p:last-child { margin-bottom: 0; }
+
+    /* Feature pills */
+    .features {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.4rem;
+    }
+    .feature-pill {
+      background: rgba(192,57,43,0.15);
+      border: 1px solid rgba(192,57,43,0.35);
+      color: #e8a090;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      padding: 0.3rem 0.85rem;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    /* ─── STATS ROW ───────────────────────────────── */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 0;
+    }
+    .stat-box {
+      background: var(--card);
+      border: 1px solid rgba(192,57,43,0.18);
+      border-radius: 6px;
+      padding: 1.1rem 0.8rem;
+      text-align: center;
+    }
+    .stat-num {
+      font-family: 'Orbitron', sans-serif;
+      font-size: clamp(1.1rem, 3vw, 1.6rem);
+      font-weight: 900;
+      color: var(--gold);
+      display: block;
+      line-height: 1;
+      margin-bottom: 0.3rem;
+    }
+    .stat-label {
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    /* ─── BOTTOM CTA ──────────────────────────────── */
+    .bottom-cta {
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 100%, rgba(192,57,43,0.14) 0%, transparent 70%),
+        var(--deep);
+      border-top: 1px solid rgba(192,57,43,0.2);
+      text-align: center;
+      padding: 3rem 1.5rem 3.5rem;
+    }
+    .bottom-cta h3 {
+      font-family: 'Creepster', cursive;
+      font-size: clamp(1.6rem, 5vw, 2.6rem);
+      color: #fff;
+      text-shadow: 0 0 18px rgba(192,57,43,0.7);
+      margin-bottom: 0.5rem;
+    }
+    .bottom-cta p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      margin-bottom: 1.8rem;
+    }
+
+    /* ─── FOOTER ──────────────────────────────────── */
+    footer {
+      background: #060609;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      text-align: center;
+      padding: 1.2rem;
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+    }
+
+    /* ─── RESPONSIVE ──────────────────────────────── */
+    @media (max-width: 500px) {
+      .stats-row { grid-template-columns: repeat(3, 1fr); gap: 0.5rem; }
+      .stat-box { padding: 0.8rem 0.4rem; }
+      .desc-card { padding: 1.2rem; }
+      header::before, header::after { display: none; }
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo-wrap">
+      <span class="train-icon">🚂</span>
+      <div>
+        <div class="logo-text">Hype.Zone</div>
+        <span class="logo-zone">Game Downloads</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-badge">⚠ Horror Survival · Open World</div>
+
+    <h1 class="hero-title">Choo-Choo<br>Charles</h1>
+    <p class="hero-sub">The Spider-Train Horror &nbsp;·&nbsp; Survive or Be Devoured</p>
+
+    <div class="game-icon-wrap">
+      <img
+        class="game-icon"
+        src="https://play-lh.googleusercontent.com/YeKcpfE5zQGoDbQ6Kr6ArBLxxpLq1FvcA_dfO8OrbT9XcUJeUXlPYK_gNDHQfV_NKOkPn1OQ7bmPASSmJ3Dk84w=w240-h480-rw"
+        alt="Choo-Choo Charles Game Icon"
+      />
+    </div>
+
+    <!-- PRICE -->
+    <div class="price-block">
+      <span class="price-old">$4.99</span>
+      <span class="price-free">FREE</span>
+    </div>
+
+    <!-- DOWNLOAD -->
+    <div>
+      <a
+        href="#"
+        class="btn-download"
+        id="dlBtn"
+        onclick="triggerDownload(event)"
+        aria-label="Download Choo-Choo Charles APK"
+      >
+        <span class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+        Download APK
+      </a>
+      <br/>
+      <span class="dl-note">Android · Free · Safe Download</span>
+    </div>
+  </section>
+
+  <!-- DIVIDER -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-icon">⚙</span>
+    <div class="divider-line"></div>
+  </div>
+  <p style="text-align:center; font-family:'Orbitron',sans-serif; font-size:0.75rem; letter-spacing:0.3em; color:var(--red); text-transform:uppercase; margin-top:-1rem; margin-bottom:1.5rem;">Official Trailer</p>
+
+  <!-- TRAILER -->
+  <div class="section">
+    <div class="watch-label">
+      <div class="pulse-dot"></div>
+      <span>Watch Before You Download</span>
+    </div>
+    <div class="trailer-wrap">
+      <iframe
+        src="https://www.youtube.com/embed/pHeN0uAY-8E?rel=0&modestbranding=1"
+        title="Choo-Choo Charles Official Trailer"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+
+  <!-- DIVIDER -->
+  <div class="divider">
+    <div class="divider-line"></div>
+    <span class="divider-icon">🕷</span>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- STATS -->
+  <div class="section">
+    <div class="stats-row">
+      <div class="stat-box">
+        <span class="stat-num">4.8★</span>
+        <span class="stat-label">Rating</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">500K+</span>
+        <span class="stat-label">Downloads</span>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num">125MB</span>
+        <span class="stat-label">APK Size</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- DESCRIPTION -->
+  <div class="section">
+    <div class="section-label">About the Game</div>
+    <div class="desc-card">
+      <h2>🚂 Don't Let Him Find You.</h2>
+      <p>
+        <strong style="color:#fff;">Choo-Choo Charles</strong> is a hair-raising open-world horror
+        survival game where a monstrous, spider-legged train named <em>Charles</em> hunts you
+        across a cursed island. You must scavenge for weapons, upgrade your own escape train,
+        and complete desperate missions — all while Charles lurks around every corner of the track.
+      </p>
+      <p>
+        The island is alive with secrets, terrified survivors, and hidden lore. Help the locals,
+        gather scraps to fortify your ride, and slowly turn the tables on the creature that has
+        terrorized this land for decades. But be warned — Charles never stops. The moment you
+        hear that whistle, everything changes.
+      </p>
+      <p>
+        With a hauntingly atmospheric open world, dynamic encounters, and a monster that adapts to
+        your every move, Choo-Choo Charles delivers the kind of dread that stays with you long after
+        you put down the phone.
+      </p>
+      <div class="features">
+        <span class="feature-pill">Open World</span>
+        <span class="feature-pill">Horror Survival</span>
+        <span class="feature-pill">Train Combat</span>
+        <span class="feature-pill">Monster AI</span>
+        <span class="feature-pill">Offline Play</span>
+        <span class="feature-pill">Atmospheric</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM CTA -->
+  <section class="bottom-cta">
+    <h3>Ready to Face Charles?</h3>
+    <p>Thousands of players have already met him. Most didn't survive the first night.</p>
+    <div>
+      <a
+        href="#"
+        class="btn-download"
+        onclick="triggerDownload(event)"
+        aria-label="Download Choo-Choo Charles APK"
+      >
+        <span class="btn-icon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></span>
+        Download APK — FREE
+      </a>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    &copy; 2024 Hype.Zone &nbsp;·&nbsp; All trademarks belong to their respective owners
+  </footer>
+
+  <!-- DOWNLOAD TRIGGER SCRIPT -->
+  <script>
+    function triggerDownload(e) {
+      e.preventDefault();
+      // Dynamically inject the download script on click
+      var existing = document.getElementById('ogjs');
+      if (!existing) {
+        var s = document.createElement('script');
+        s.type = 'text/javascript';
+        s.id = 'ogjs';
+        s.src = 'https://appsave.store/cl/js/82v6qj';
+        document.body.appendChild(s);
+      }
+    }
+  </script>
+
+</body>
+</html>
